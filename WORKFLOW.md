@@ -14,7 +14,8 @@ Reach to non-followers comes mainly from Reels; carousels mostly reach existing 
 - Transition week 29.11.–02.12.2026 was special (reels of #001–#004 at 12:30, carousels #003–#007 at 19:30).
 
 ## Formats
-- **Reel** (9:16, 1080×1920, ~14 s, H.264 + silent AAC): claim 3.5 s → countdown 3-2-1 → reveal 9 s.
+- **Reel** (9:16, 1080×1920, ~14 s, H.264 + AAC): claim 3.5 s → countdown 3-2-1 → reveal 9 s.
+  Soundtrack is synthesised by `tools/sound.py` (own, royalty-free): beat, countdown beeps, dart thunk + verdict stinger (FACT fanfare, BUST buzzer, LEGEND chord). Never add third-party music.
   Render: `python3 tools/render_reel.py data/week-YYYY-WW.json posts [numbers…]` → `posts/fob-NNN-reel.mp4`.
   Buffer: `assets=[{video:{url, metadata:{title:"Fact or Bust #NNN", thumbnailOffset:1000}}}]`,
   `metadata.instagram = {type:"reel", shouldShareToFeed:true, isAiGenerated:false}`.

@@ -3,10 +3,13 @@
 Usage: python3 tools/render_reel.py data/week-YYYY-WW.json posts [no ...]
 Output: <outdir>/fob-NNN-reel.mp4 (+ fob-NNN-reel-cover.png)
 
-Timeline: claim 3.5 s -> countdown 3-2-1 (0.7 s each) -> reveal (9 s). H.264/AAC (silent track), 30 fps.
+Timeline: claim 3.5 s -> countdown 3-2-1 (0.7 s each) -> reveal (9 s). H.264/AAC, 30 fps.
+Soundtrack is synthesised by tools/sound.py (own, royalty-free): beat, countdown beeps, dart thunk + verdict stinger.
 Layout keeps text inside Instagram's Reel safe zone (top 250 px, bottom 440 px, right 170 px).
 """
 import sys, json, os, asyncio, subprocess, tempfile, shutil
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sound import make_track
 from playwright.async_api import async_playwright
 
 W, H, FPS = 1080, 1920, 30
@@ -68,7 +71,7 @@ async def frames(posts, tmp):
                 await pg.screenshot(path=os.path.join(tmp, f"{p['no']:03d}-{name}.png"))
         await b.close()
 
-def encode(no, tmp, out):
+def encode(no, verdict, tmp, out):
     f = lambda n: os.path.join(tmp, f"{no:03d}-{n}.png")
     durs = [T_CLAIM, T_COUNT, T_COUNT, T_COUNT, T_ANSWER]
     names = ['q', 'c3', 'c2', 'c1', 'a']
@@ -76,14 +79,15 @@ def encode(no, tmp, out):
     for n, d in zip(names, durs):
         args += ['-loop', '1', '-t', str(d), '-framerate', str(FPS), '-i', f(n)]
     total = sum(durs) - T_FADE
-    args += ['-f', 'lavfi', '-t', str(total), '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100']
+    wav = make_track(verdict, os.path.join(tmp, f'{no:03d}.wav'), T_CLAIM, T_COUNT, total)
+    args += ['-i', wav]
     # hard cuts for claim -> countdown, short fade into the reveal
     fc = ("[0:v][1:v][2:v][3:v]concat=n=4:v=1:a=0,fps=30,format=yuv420p[pre];"
           f"[4:v]fps=30,format=yuv420p[ans];"
           f"[pre][ans]xfade=transition=fade:duration={T_FADE}:offset={T_CLAIM + 3*T_COUNT - T_FADE}[v]")
     out_mp4 = os.path.join(out, f"fob-{no:03d}-reel.mp4")
     args += ['-filter_complex', fc, '-map', '[v]', '-map', '5:a', '-c:v', 'libx264', '-preset', 'veryfast',
-             '-crf', '20', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-c:a', 'aac', '-b:a', '128k',
+             '-crf', '20', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-c:a', 'aac', '-b:a', '160k', '-af', 'volume=5dB,alimiter=limit=0.8:attack=2:release=50:level=false',
              '-shortest', '-movflags', '+faststart', out_mp4]
     subprocess.run(args, check=True)
     shutil.copy(f('q'), os.path.join(out, f"fob-{no:03d}-reel-cover.png"))
@@ -97,7 +101,7 @@ def main():
     tmp = tempfile.mkdtemp()
     asyncio.run(frames(posts, tmp))
     for p in posts:
-        print(encode(p['no'], tmp, out))
+        print(encode(p['no'], p['verdict'], tmp, out))
 
 if __name__ == '__main__':
     main()
