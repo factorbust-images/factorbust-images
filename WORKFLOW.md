@@ -38,7 +38,12 @@ Insights after week 1: reels reach ~110 people each, carousels 1–3 (no followe
 ## Fact-check rules (non-negotiable)
 - Every claim needs **at least two independent sources**, at least one reliable/primary (darts historian Dr Patrick Chaplin, PDC, Sky Sports, BBC, AP/Reuters, Wikipedia with references, MasterCaller, DartsNews).
 - Sources disagree or only one source → mark as **Legend** (if it's a famous story) or **drop it**. Better no post than a wrong one.
+- Open and read every source yourself before listing it – no citing from search snippets or second-hand. Satire columns, forums, Q&A sites and AI wikis (e.g. Grokipedia) don't count as sources.
+- "Independent" means the second source didn't just copy the first (e.g. two articles that both only quote Chaplin = one source).
 - Numbers that change (followers, rankings) → say "more than X" and only from a recent source.
+
+## Topic quality (owner feedback 2026-12-03)
+- No common knowledge every darts fan knows (basic rules, 170 = highest checkout, 180 = max score). The claim must make a fan hesitate before guessing.
 - Write everything in our own words. No quotes longer than a few words.
 
 ## Legal / taste rules
