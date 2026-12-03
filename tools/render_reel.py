@@ -3,7 +3,7 @@
 Usage: python3 tools/render_reel.py data/week-YYYY-WW.json posts [no ...]
 Output: <outdir>/fob-NNN-reel.mp4 (+ fob-NNN-reel-cover.png)
 
-Timeline: claim 3.5 s -> countdown 3-2-1 (0.7 s each) -> reveal (9 s). H.264/AAC, 30 fps.
+Timeline: claim 3.0 s -> countdown 3-2-1 (0.6 s each) -> reveal (4.6 s), ~9 s total. H.264/AAC, 30 fps.
 Soundtrack is synthesised by tools/sound.py (own, royalty-free): beat, countdown beeps, dart thunk + verdict stinger.
 Layout keeps text inside Instagram's Reel safe zone (top 250 px, bottom 440 px, right 170 px).
 """
@@ -13,7 +13,7 @@ from sound import make_track
 from playwright.async_api import async_playwright
 
 W, H, FPS = 1080, 1920, 30
-T_CLAIM, T_COUNT, T_ANSWER, T_FADE = 3.5, 0.7, 9.0, 0.3
+T_CLAIM, T_COUNT, T_ANSWER, T_FADE = 3.0, 0.6, 4.6, 0.25
 
 CSS = """
 *{margin:0;padding:0;box-sizing:border-box}
@@ -31,12 +31,13 @@ body{width:1080px;height:1920px;overflow:hidden;background:#0d0e0b;font-family:'
 .pill{padding:12px 38px;border-radius:999px;border:5px solid}
 .f{border-color:#1e9e57;color:#1e9e57}.b{border-color:#e63b2e;color:#e63b2e}
 .or{font-size:40px;color:#bfb59f}
-.hint{margin-top:34px;font-size:34px;font-weight:600;color:#bfb59f}
-.dim .claim,.dim .q,.dim .hint{opacity:.22}
+.hint{margin-top:34px;font-size:40px;font-weight:700;color:#f3ead7}
+.hook{margin-top:60px;align-self:flex-start;background:#e63b2e;color:#fff;font-weight:800;font-size:42px;padding:12px 26px;border-radius:14px;transform:rotate(-2deg)}
+.dim .claim,.dim .q,.dim .hint,.dim .hook{opacity:.22}
 .count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Anton';font-size:620px;color:#f3ead7;line-height:1}
 .stamp{font-family:'Anton';font-size:220px;line-height:1;transform:rotate(-6deg);display:inline-block;padding:6px 44px;border:12px solid;border-radius:28px;margin-top:60px;align-self:flex-start}
 .stamp.fact{color:#1e9e57;border-color:#1e9e57}.stamp.bust{color:#e63b2e;border-color:#e63b2e}.stamp.legend{color:#e0a526;border-color:#e0a526;font-size:160px}
-.body{font-size:46px;line-height:1.38;margin-top:auto;font-weight:500}
+.body{font-size:54px;line-height:1.32;margin-top:auto;font-weight:600}
 .body strong{color:#fff;font-weight:800}
 .src{margin-top:34px;font-size:26px;color:#8f877a;line-height:1.4}
 .handle{margin-top:30px;font-size:30px;font-weight:600;color:#bfb59f}
@@ -46,15 +47,16 @@ def claim_html(p, dim=False, n=None):
     c = f"<div class=count>{n}</div>" if n else ""
     return f"""<div class=rings></div><div class="wrap {'dim' if dim else ''}">
 <div class=top><span><b>Fact or Bust?</b></span><span>#{p['no']:03d}</span></div>
+<div class=hook>{p.get('hook', 'Most fans get this wrong 👀')}</div>
 <div class=claim>{p['claim']}</div>
 <div class=q><span class="pill f">FACT</span><span class=or>or</span><span class="pill b">BUST</span></div>
-<div class=hint>Comment your guess before the reveal 👇</div></div>{c}"""
+<div class=hint>Type F or B 👇</div></div>{c}"""
 
 def answer_html(p):
     return f"""<div class=rings></div><div class=wrap>
 <div class=top><span><b>The answer</b></span><span>#{p['no']:03d}</span></div>
 <div class="stamp {p['verdict'].lower()}">{p['verdict'].upper()}</div>
-<div class=body>{p['answer']}</div>
+<div class=body>{p.get('reel_answer', p['answer'])}</div>
 <div class=src>Sources: {p['sources']}</div>
 <div class=handle>@factorbust.darts · follow for daily darts facts</div></div>"""
 

@@ -5,16 +5,15 @@ Posts are published through Buffer (Instagram channel `factorbust.darts`), which
 `https://raw.githubusercontent.com/factorbust-images/factorbust-images/main/posts/<file>`.
 **Never delete or rename files in `posts/`** – scheduled posts fetch them at publish time.
 
-## Weekly mix (since 2026-11-28)
-Reach to non-followers comes mainly from Reels; carousels mostly reach existing followers.
-- **Reel every day at 19:30 Europe/Berlin** (18:30 UK) – 7 per week, one new fact each.
-- **Carousel 3× per week (Fri, Sun, Tue) at 12:30 Europe/Berlin** – a *different* fact each (deep-dive for followers).
-- = **10 new facts per batch**, batch runs Thursday → Wednesday. Buffer free plan allows max 10 scheduled posts,
-  so a batch is created on Thursday morning when the previous batch has fully published.
-- Transition week 29.11.–02.12.2026 was special (reels of #001–#004 at 12:30, carousels #003–#007 at 19:30).
+## Weekly mix (since 2026-12-03)
+Insights after week 1: reels reach ~110 people each, carousels 1–3 (no followers yet). So for now: **reels only.**
+- **10 reels per batch** (Thu → Wed): one every day at **19:30 Europe/Berlin**, plus extra reels on **Fri, Sun, Tue at 12:30**.
+- Buffer free plan allows max 10 scheduled posts → the batch is created Thursday morning when the previous batch has fully published.
+- Carousels come back once the account has real followers (owner decides).
 
 ## Formats
-- **Reel** (9:16, 1080×1920, ~14 s, H.264 + AAC): claim 3.5 s → countdown 3-2-1 → reveal 9 s.
+- **Reel** (9:16, 1080×1920, ~9 s, H.264 + AAC): hook badge + claim 3 s → countdown 3-2-1 → reveal 4.6 s. Short on purpose: completion and rewatches drive reach.
+  JSON fields for reels: `hook` (optional, ≤ 6 words, default "Most fans get this wrong 👀"), `reel_answer` (**max. 25 words**, the short reveal text; `answer` stays the long version for carousels).
   Soundtrack is synthesised by `tools/sound.py` (own, royalty-free): beat, countdown beeps, dart thunk + verdict stinger (FACT fanfare, BUST buzzer, LEGEND chord). Never add third-party music.
   Render: `python3 tools/render_reel.py data/week-YYYY-WW.json posts [numbers…]` → `posts/fob-NNN-reel.mp4`.
   Buffer: `assets=[{video:{url, metadata:{title:"Fact or Bust #NNN", thumbnailOffset:1000}}}]`,
@@ -27,7 +26,7 @@ Reach to non-followers comes mainly from Reels; carousels mostly reach existing 
 - Always look at every rendered frame/slide before publishing (text must not overflow).
 
 ## Captions
-- Line 1: short hook. Line 2: `Fact or Bust? Comment your guess BEFORE the reveal 👀` (reel) or `Fact or Bust? Guess first, then swipe 👉` (carousel).
+- Line 1: short hook. Line 2: `Fact or Bust? Type F or B before the reveal 👇` (reel) or `Fact or Bust? Guess first, then swipe 👉` (carousel).
 - Line 3: `Send this to the mate who thinks he knows darts 🎯` (DM sends are the strongest signal for reaching new people).
 - Blank line, then **max. 5 hashtags** (Instagram hard limit since Dec 2025): `#darts #dartsfacts #factorbust` + 2 topical. No `#pdc`.
 
