@@ -3,7 +3,8 @@
 Usage: python3 tools/render_reel.py data/week-YYYY-WW.json posts [no ...]
 Output: <outdir>/fob-NNN-reel.mp4 (+ fob-NNN-reel-cover.png)
 
-Timeline: claim 3.0 s -> countdown 3-2-1 (0.6 s each) -> reveal (4.6 s), ~9 s total. H.264/AAC, 30 fps.
+Timeline: claim 2.5 s -> countdown 3-2-1 (0.4 s each, claim stays fully visible) -> reveal at ~3.7 s (4.6 s), ~8 s total.
+Insight 2026-12-03: most viewers left when the old countdown dimmed the claim (~3.5-5 s), avg watch 4 s -> reveal must come before 4 s. H.264/AAC, 30 fps.
 Soundtrack is synthesised by tools/sound.py (own, royalty-free): beat, countdown beeps, dart thunk + verdict stinger.
 Layout keeps text inside Instagram's Reel safe zone (top 250 px, bottom 440 px, right 170 px).
 """
@@ -13,7 +14,7 @@ from sound import make_track
 from playwright.async_api import async_playwright
 
 W, H, FPS = 1080, 1920, 30
-T_CLAIM, T_COUNT, T_ANSWER, T_FADE = 3.0, 0.6, 4.6, 0.25
+T_CLAIM, T_COUNT, T_ANSWER, T_FADE = 2.5, 0.4, 4.6, 0.2
 
 CSS = """
 *{margin:0;padding:0;box-sizing:border-box}
@@ -34,7 +35,7 @@ body{width:1080px;height:1920px;overflow:hidden;background:#0d0e0b;font-family:'
 .hint{margin-top:34px;font-size:40px;font-weight:700;color:#f3ead7}
 .hook{margin-top:60px;align-self:flex-start;background:#e63b2e;color:#fff;font-weight:800;font-size:42px;padding:12px 26px;border-radius:14px;transform:rotate(-2deg)}
 .dim .claim,.dim .q,.dim .hint,.dim .hook{opacity:.22}
-.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Anton';font-size:620px;color:#f3ead7;line-height:1}
+.count{position:absolute;right:170px;top:330px;width:230px;height:230px;border-radius:50%;background:#e63b2e;display:flex;align-items:center;justify-content:center;font-family:'Anton';font-size:170px;color:#fff;line-height:1;padding-top:6px}
 .stamp{font-family:'Anton';font-size:220px;line-height:1;transform:rotate(-6deg);display:inline-block;padding:6px 44px;border:12px solid;border-radius:28px;margin-top:60px;align-self:flex-start}
 .stamp.fact{color:#1e9e57;border-color:#1e9e57}.stamp.bust{color:#e63b2e;border-color:#e63b2e}.stamp.legend{color:#e0a526;border-color:#e0a526;font-size:160px}
 .body{font-size:54px;line-height:1.32;margin-top:auto;font-weight:600}
@@ -65,8 +66,8 @@ async def frames(posts, tmp):
         b = await pw.chromium.launch(executable_path='/usr/bin/google-chrome')
         pg = await b.new_page(viewport={'width': W, 'height': H})
         for p in posts:
-            parts = [('q', claim_html(p)), ('c3', claim_html(p, True, 3)), ('c2', claim_html(p, True, 2)),
-                     ('c1', claim_html(p, True, 1)), ('a', answer_html(p))]
+            parts = [('q', claim_html(p)), ('c3', claim_html(p, False, 3)), ('c2', claim_html(p, False, 2)),
+                     ('c1', claim_html(p, False, 1)), ('a', answer_html(p))]
             for name, html in parts:
                 await pg.set_content(f"<html><head><style>{CSS}</style></head><body>{html}</body></html>")
                 await pg.evaluate("document.fonts.ready")

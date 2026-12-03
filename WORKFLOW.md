@@ -12,7 +12,7 @@ Insights after week 1: reels reach ~110 people each, carousels 1–3 (no followe
 - Carousels come back once the account has real followers (owner decides).
 
 ## Formats
-- **Reel** (9:16, 1080×1920, ~9 s, H.264 + AAC): hook badge + claim 3 s → countdown 3-2-1 → reveal 4.6 s. Short on purpose: completion and rewatches drive reach.
+- **Reel** (9:16, 1080×1920, ~8 s, H.264 + AAC): hook badge + claim 2.5 s → countdown badge 3-2-1 (claim stays visible) → reveal at ~3.7 s, 4.6 s long. Insight: avg watch time was 4 s and viewers left when the old countdown dimmed the claim – the answer must appear before 4 s. Short on purpose: completion and rewatches drive reach.
   JSON fields for reels: `hook` (optional, ≤ 6 words, default "Most fans get this wrong 👀"), `reel_answer` (**max. 25 words**, the short reveal text; `answer` stays the long version for carousels).
   Soundtrack is synthesised by `tools/sound.py` (own, royalty-free): beat, countdown beeps, dart thunk + verdict stinger (FACT fanfare, BUST buzzer, LEGEND chord). Never add third-party music.
   Render: `python3 tools/render_reel.py data/week-YYYY-WW.json posts [numbers…]` → `posts/fob-NNN-reel.mp4`.
